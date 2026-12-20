@@ -119,38 +119,27 @@ export function CropEditor({
   };
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2 p-2">
       <div
         ref={boxRef}
-        style={{ aspectRatio: imgAspect }}
-        className="checkerboard relative max-h-[58vh] w-full touch-none overflow-hidden rounded-xl border border-border select-none"
+        style={{ aspectRatio: imgAspect, width: `min(100%, ${58 * imgAspect}vh)` }}
+        className="checkerboard relative mx-auto touch-none select-none"
       >
         <img
           src={src}
           alt="Crop source"
           draggable={false}
-          className="absolute inset-0 size-full object-contain"
+          className="pointer-events-none absolute inset-0 size-full"
         />
-        <div className="absolute inset-0 bg-background/60" />
-        <div
-          className="absolute overflow-hidden"
-          style={{
-            left: `${rect.x * 100}%`,
-            top: `${rect.y * 100}%`,
-            width: `${rect.w * 100}%`,
-            height: `${rect.h * 100}%`,
-          }}
-        >
-          <img
-            src={src}
-            alt=""
-            draggable={false}
-            className="absolute object-contain"
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div
+            className="absolute"
             style={{
-              width: `${(1 / rect.w) * 100}%`,
-              height: `${(1 / rect.h) * 100}%`,
-              left: `${(-rect.x / rect.w) * 100}%`,
-              top: `${(-rect.y / rect.h) * 100}%`,
+              left: `${rect.x * 100}%`,
+              top: `${rect.y * 100}%`,
+              width: `${rect.w * 100}%`,
+              height: `${rect.h * 100}%`,
+              boxShadow: "0 0 0 100vmax rgb(0 0 0 / 0.6)",
             }}
           />
         </div>
