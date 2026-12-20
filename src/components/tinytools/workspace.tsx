@@ -89,6 +89,9 @@ export function Workspace() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [toolId, setToolId] = useState<string | null>(null);
   const [railExpanded, setRailExpanded] = useState(false);
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 1023px)").matches) setRailExpanded(true);
+  }, []);
   const [settings, setSettings] = useState<ProcessSettings>(defaultSettings);
   const [prefs] = usePrefs();
   const [busy, setBusy] = useState(false);
@@ -657,7 +660,7 @@ export function Workspace() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[56px_300px_1fr] lg:gap-5">
-        <aside aria-label="Tool rail" className={`fixed top-14 left-2 z-40 lg:sticky lg:top-20 lg:left-auto lg:col-start-1 lg:row-start-1 lg:block ${railExpanded ? "right-2" : "right-auto"}`}>
+        <aside aria-label="Tool rail" className="relative z-40 w-full lg:sticky lg:top-20 lg:col-start-1 lg:row-start-1 lg:block lg:w-auto">
           <button
             type="button"
             aria-label={railExpanded ? "Collapse tool rail" : "Expand tool rail"}
@@ -667,7 +670,7 @@ export function Workspace() {
           >
             <ChevronDown className={`size-4 transition-transform ${railExpanded ? "rotate-180" : "-rotate-90"}`} />
           </button>
-          <div className={`${railExpanded ? "flex" : "hidden lg:flex"} max-h-[calc(100vh-10rem)] ${railExpanded ? "flex-row overflow-x-auto" : "flex-col overflow-y-auto"} items-center gap-2 rounded-2xl border border-border bg-surface p-2 shadow-lift`}>
+          <div className={`${railExpanded ? "flex" : "hidden lg:flex"} ${railExpanded ? "flex-row flex-wrap" : "flex-col"} items-center gap-2 rounded-2xl border border-border bg-surface p-2 shadow-lift`}>
             {orderedTools.map((t) => {
               const on = toolId === t.id;
               return (
@@ -684,7 +687,10 @@ export function Workspace() {
                 >
                   <ToolIcon id={t.id} className="size-[18px]" />
                   {railExpanded && <span className="text-xs font-medium whitespace-nowrap lg:hidden">{t.name}</span>}
-                  {!railExpanded && <span className="pointer-events-none absolute left-full z-50 ml-2 hidden rounded-md bg-foreground px-2 py-1 text-xs whitespace-nowrap text-background shadow-soft group-hover:block lg:block">{t.name}</span>}
+                  <span className="pointer-events-none absolute top-1/2 left-full z-[60] ml-3 hidden w-52 -translate-y-1/2 rounded-xl border border-border bg-foreground px-3 py-2 text-left text-background shadow-lift group-hover:block">
+                    <span className="block text-xs font-semibold">{t.name}</span>
+                    <span className="mt-0.5 block text-[11px] leading-relaxed text-background/75">{t.hint}</span>
+                  </span>
                 </button>
               );
             })}
