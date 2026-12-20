@@ -29,8 +29,8 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   icons: {
-    icon: [{ url: "/site-icon.png", type: "image/png" }],
-    shortcut: "/site-icon.png",
+    icon: [{ url: "/site-icon.svg", type: "image/svg+xml" }],
+    shortcut: "/site-icon.svg",
     apple: [{ url: "/site-icon.png", type: "image/png" }],
   },
   manifest: "/manifest.webmanifest",
@@ -62,7 +62,7 @@ export const metadata: Metadata = {
     },
   },
   other: {
-    "msapplication-TileColor": "#3110f7",
+    "msapplication-TileColor": "#b93228",
     copyright: `© ${new Date().getFullYear()} ${siteConfig.creator.name}`,
     "application-name": siteConfig.name,
   },
@@ -71,7 +71,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#f7f8fa" },
-    { media: "(prefers-color-scheme: dark)", color: "#1a1b22" },
+    { media: "(prefers-color-scheme: dark)", color: "#121117" },
   ],
   colorScheme: "light dark",
   width: "device-width",

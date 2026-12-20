@@ -46,8 +46,8 @@ export const absoluteUrl = (path = "/") => {
 };
 
 export const defaultOgImage = {
-  url: "/site-icon.png",
-  width: 512,
-  height: 512,
+  url: "/tinytools-logo-white.png",
+  width: 2172,
+  height: 724,
   alt: "TinyTools by PixelPyre Technologies — image utilities",
 } as const;

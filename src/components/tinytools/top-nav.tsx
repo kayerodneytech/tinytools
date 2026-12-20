@@ -19,23 +19,14 @@ export function TopNav() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-border bg-background/90 backdrop-blur-xl">
       <div className="mx-auto flex h-12 max-w-6xl items-center gap-1 px-2 sm:h-14 sm:gap-6 sm:px-5">
-        <Link href="/" className="flex shrink-0 items-center" aria-label="TinyTools home">
-          <Image
-            src="/tinytools-logo.png"
-            alt=""
-            width={1740}
-            height={406}
-            sizes="(max-width: 640px) 120px, 140px"
-            className="h-7 w-auto object-contain dark:hidden sm:h-8"
-            priority
-          />
+        <Link href="/" className="flex shrink-0 items-center rounded-lg bg-[#121117]" aria-label="TinyTools home">
           <Image
             src="/tinytools-logo-white.png"
             alt=""
-            width={1740}
-            height={406}
-            sizes="(max-width: 640px) 120px, 140px"
-            className="hidden h-7 w-auto object-contain dark:block sm:h-8"
+            width={2172}
+            height={724}
+            sizes="(max-width: 640px) 132px, 156px"
+            className="h-11 w-auto object-contain sm:h-[52px]"
             priority
           />
         </Link>
