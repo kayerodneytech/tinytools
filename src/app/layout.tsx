@@ -77,7 +77,7 @@ export const metadata: Metadata = {
     },
   },
   other: {
-    "msapplication-TileColor": "#0a0a0f",
+    "msapplication-TileColor": "#3110f7",
     copyright: `© ${new Date().getFullYear()} ${siteConfig.creator.name}`,
     "application-name": siteConfig.name,
   },
