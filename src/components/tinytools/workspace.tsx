@@ -9,6 +9,7 @@ import {
   ChevronDown,
   LoaderCircle,
   RotateCcw,
+  SlidersHorizontal,
   Sparkles,
   Trash2,
   X,
@@ -671,7 +672,7 @@ export function Workspace() {
         </div>
       </div>
 
-      <section aria-label="Tools" className="panel sticky top-12 z-30 p-2.5 sm:top-14 sm:p-3">
+      <section aria-label="Tools" className="panel sticky top-12 z-30 p-2.5 sm:top-14 sm:p-3 lg:hidden">
         <div className="flex items-center justify-between gap-2">
           <p className={`text-xs font-medium text-muted-foreground ${tool ? "hidden md:block" : ""}`}>Tools</p>
           {tool && (
@@ -757,7 +758,60 @@ export function Workspace() {
         </div>
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-[300px_1fr] lg:gap-5">
+      <div className="grid gap-4 lg:grid-cols-[56px_300px_1fr] lg:gap-5">
+        <aside aria-label="Tool rail" className="fixed right-3 bottom-20 z-40 lg:sticky lg:top-20 lg:right-auto lg:bottom-auto lg:col-start-1 lg:row-start-1 lg:block">
+          <button
+            type="button"
+            aria-label="Open tools"
+            aria-expanded={pickerOpen}
+            onClick={() => setPickerOpen((open) => !open)}
+            className="flex size-12 items-center justify-center rounded-2xl border border-border bg-surface text-brand shadow-lift lg:hidden"
+          >
+            <SlidersHorizontal className="size-5" />
+          </button>
+          <div className="hidden max-h-[calc(100vh-10rem)] flex-col items-center gap-2 overflow-y-auto rounded-2xl border border-border bg-surface p-2 shadow-lift lg:flex">
+            {orderedTools.map((t) => {
+              const on = toolId === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => openTool(t.id)}
+                  title={t.name}
+                  aria-label={t.name}
+                  aria-pressed={on}
+                  className={`flex size-10 items-center justify-center rounded-xl border transition-colors ${
+                    on ? "border-brand bg-brand text-brand-foreground" : "border-transparent text-muted-foreground hover:border-border hover:bg-accent hover:text-foreground"
+                  }`}
+                >
+                  <ToolIcon id={t.id} className="size-[18px]" />
+                </button>
+              );
+            })}
+          </div>
+          {pickerOpen && (
+            <div className="absolute right-0 bottom-14 w-[min(19rem,calc(100vw-1.5rem))] rounded-2xl border border-border bg-surface p-3 shadow-lift lg:hidden">
+              <div className="mb-2 flex items-center justify-between">
+                <p className="text-sm font-semibold">Tools</p>
+                <button type="button" onClick={() => setPickerOpen(false)} className="text-xs text-muted-foreground">Close</button>
+              </div>
+              <div className="grid max-h-[60dvh] gap-2 overflow-y-auto">
+                {orderedTools.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => openTool(t.id)}
+                    className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-sm ${toolId === t.id ? "border-brand bg-brand-soft" : "border-border"}`}
+                  >
+                    <ToolIcon id={t.id} className="size-4" />
+                    <span>{t.name}</span>
+                    {t.featured && <span className="ml-auto text-[10px] font-semibold uppercase text-brand">Featured</span>}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </aside>
         <aside className="order-2 space-y-3 lg:order-1 lg:space-y-4">
           <DropZone onFiles={addFiles} compact />
 
