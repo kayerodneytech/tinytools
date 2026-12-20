@@ -182,9 +182,9 @@ export const orderedTools: Tool[] = [
 ];
 
 export const stages: { id: Tool["stage"]; label: string }[] = [
-  { id: "shape", label: "Shape" },
-  { id: "look", label: "Look" },
-  { id: "export", label: "Export" },
+  { id: "shape", label: "Size & layout" },
+  { id: "look", label: "Appearance" },
+  { id: "export", label: "File tools" },
 ];
 
 export const toolById = (id: string) => tools.find((t) => t.id === id);

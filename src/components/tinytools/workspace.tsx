@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
   Check,
+  ChevronDown,
   LoaderCircle,
   RotateCcw,
   Sparkles,
@@ -89,6 +90,7 @@ export function Workspace() {
   const [items, setItems] = useState<Item[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [toolId, setToolId] = useState<string | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [settings, setSettings] = useState<ProcessSettings>(defaultSettings);
   const [prefs] = usePrefs();
   const [busy, setBusy] = useState(false);
@@ -184,6 +186,7 @@ export function Workspace() {
         );
       }
       setToolId(id);
+      setPickerOpen(false);
       pushRecentTool(id);
       setSettings((s) => {
         const touched = isStepActive(t, s);
@@ -570,7 +573,7 @@ export function Workspace() {
   const toolGroups = [
     {
       id: "featured",
-      label: "Featured",
+      label: "",
       items: orderedTools.filter((tool) => tool.featured),
     },
     ...stages.map((stage) => ({
@@ -668,10 +671,23 @@ export function Workspace() {
         </div>
       </div>
 
-      {/* Tool bar: everything is one click away at the top, grouped shape → look → export. */}
-      <div className="panel sticky top-12 z-30 space-y-2 p-2.5 sm:top-14 sm:p-3">
-        <div className="flex items-baseline justify-between">
-          <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Tools</p>
+      <section aria-label="Tools" className="panel sticky top-12 z-30 p-2.5 sm:top-14 sm:p-3">
+        <div className="flex items-center justify-between gap-2">
+          <p className={`text-xs font-medium text-muted-foreground ${tool ? "hidden md:block" : ""}`}>Tools</p>
+          {tool && (
+            <button
+              type="button"
+              aria-label={`Choose tool, current tool: ${tool.name}`}
+              aria-expanded={pickerOpen}
+              aria-controls="workspace-tools"
+              onClick={() => setPickerOpen((open) => !open)}
+              className="flex min-h-10 flex-1 items-center gap-2 text-left text-sm font-semibold md:hidden"
+            >
+              <ToolIcon id={tool.id} />
+              {tool.name}
+              <ChevronDown aria-hidden className={`size-4 ${pickerOpen ? "rotate-180" : ""}`} />
+            </button>
+          )}
           {activeSteps.length > 0 && (
             <button
               type="button"
@@ -682,13 +698,13 @@ export function Workspace() {
             </button>
           )}
         </div>
-        <div className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:gap-x-4 sm:gap-y-2 sm:overflow-visible sm:px-0 sm:pb-0">
-          {toolGroups.map((group, si) => (
-            <div key={group.id} className="flex shrink-0 items-center gap-1.5 sm:flex-wrap">
-              {si > 0 && <span className="mr-1 hidden h-5 w-px bg-border sm:block" />}
-              <span className="mr-0.5 hidden text-[11px] tracking-wide text-muted-foreground uppercase sm:inline">
+        <div id="workspace-tools" className={`mt-2 max-h-[50dvh] gap-3 overflow-y-auto md:grid md:max-h-none md:grid-cols-3 md:overflow-visible ${tool && !pickerOpen ? "hidden" : "grid"}`}>
+          {toolGroups.map((group) => (
+            <div key={group.id} className={group.id === "featured" ? "md:col-span-3" : "min-w-0"}>
+              {group.label && <h3 className="mb-1.5 text-xs font-medium text-muted-foreground">
                 {group.label}
-              </span>
+              </h3>}
+              <div className="flex flex-wrap items-center gap-1.5">
               {group.items.map((t) => {
                 const on = isStepActive(t, settings);
                 return (
@@ -696,7 +712,7 @@ export function Workspace() {
                     key={t.id}
                     className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 transition-colors ${
                       toolId === t.id
-                        ? "border-brand bg-brand-soft"
+                        ? "border-brand bg-brand text-brand-foreground"
                         : on
                           ? "border-border bg-elevated"
                           : "border-border bg-surface hover:bg-accent/60"
@@ -706,7 +722,8 @@ export function Workspace() {
                       type="button"
                       onClick={() => openTool(t.id)}
                       title={t.hint}
-                      className="flex items-center gap-1.5 text-left"
+                      aria-pressed={toolId === t.id}
+                      className="flex min-h-6 items-center gap-1.5 text-left"
                     >
                       {on && (
                         <span className="flex size-3.5 items-center justify-center rounded-full bg-brand text-background">
@@ -716,7 +733,7 @@ export function Workspace() {
                       {!on && <ToolIcon id={t.id} />}
                       <span className="text-xs font-medium whitespace-nowrap">{t.name}</span>
                       {t.featured && (
-                        <span className="rounded-full border border-brand/30 bg-brand-soft px-1.5 py-0.5 text-[9px] font-semibold tracking-wide text-brand uppercase">
+                        <span className="rounded-full border border-current/30 px-1.5 py-0.5 text-[9px] font-semibold tracking-wide uppercase">
                           Featured
                         </span>
                       )}
@@ -726,7 +743,7 @@ export function Workspace() {
                         type="button"
                         aria-label={`Clear ${t.name}`}
                         onClick={() => clearStep(t.id)}
-                        className="text-muted-foreground hover:text-foreground"
+                        className="flex size-6 items-center justify-center"
                       >
                         <X className="size-3" />
                       </button>
@@ -734,10 +751,11 @@ export function Workspace() {
                   </span>
                 );
               })}
+              </div>
             </div>
           ))}
         </div>
-      </div>
+      </section>
 
       <div className="grid gap-4 lg:grid-cols-[300px_1fr] lg:gap-5">
         <aside className="order-2 space-y-3 lg:order-1 lg:space-y-4">
