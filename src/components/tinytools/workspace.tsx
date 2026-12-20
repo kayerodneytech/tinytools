@@ -5,11 +5,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
-  Check,
   ChevronDown,
   LoaderCircle,
   RotateCcw,
-  SlidersHorizontal,
   Sparkles,
   Trash2,
   X,
@@ -23,7 +21,6 @@ import { SocialMockup } from "./social-mockup";
 import {
   orderedTools,
   socialPresetById,
-  stages,
   tools,
   toolById,
   type Tool,
@@ -91,7 +88,7 @@ export function Workspace() {
   const [items, setItems] = useState<Item[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [toolId, setToolId] = useState<string | null>(null);
-  const [pickerOpen, setPickerOpen] = useState(false);
+  const [railExpanded, setRailExpanded] = useState(false);
   const [settings, setSettings] = useState<ProcessSettings>(defaultSettings);
   const [prefs] = usePrefs();
   const [busy, setBusy] = useState(false);
@@ -187,7 +184,6 @@ export function Workspace() {
         );
       }
       setToolId(id);
-      setPickerOpen(false);
       pushRecentTool(id);
       setSettings((s) => {
         const touched = isStepActive(t, s);
@@ -571,18 +567,6 @@ export function Workspace() {
     ...recent.filter((tool) => !tool.featured),
     ...orderedTools.filter((tool) => !tool.featured && !recent.includes(tool)),
   ];
-  const toolGroups = [
-    {
-      id: "featured",
-      label: "",
-      items: orderedTools.filter((tool) => tool.featured),
-    },
-    ...stages.map((stage) => ({
-      id: stage.id,
-      label: stage.label,
-      items: tools.filter((tool) => tool.stage === stage.id && !tool.featured),
-    })),
-  ];
   const totalBefore = items.reduce((n, i) => n + i.file.size, 0);
   const totalAfter = items.reduce((n, i) => n + (i.result?.blob.size ?? i.file.size), 0);
   const socialPreset = socialPresetById(settings.socialPreset);
@@ -672,104 +656,18 @@ export function Workspace() {
         </div>
       </div>
 
-      <section aria-label="Tools" className="panel sticky top-12 z-30 p-2.5 sm:top-14 sm:p-3 lg:hidden">
-        <div className="flex items-center justify-between gap-2">
-          <p className={`text-xs font-medium text-muted-foreground ${tool ? "hidden md:block" : ""}`}>Tools</p>
-          {tool && (
-            <button
-              type="button"
-              aria-label={`Choose tool, current tool: ${tool.name}`}
-              aria-expanded={pickerOpen}
-              aria-controls="workspace-tools"
-              onClick={() => setPickerOpen((open) => !open)}
-              className="flex min-h-10 flex-1 items-center gap-2 text-left text-sm font-semibold md:hidden"
-            >
-              <ToolIcon id={tool.id} />
-              {tool.name}
-              <ChevronDown aria-hidden className={`size-4 ${pickerOpen ? "rotate-180" : ""}`} />
-            </button>
-          )}
-          {activeSteps.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setSettings(defaultSettings)}
-              className="text-[11px] text-muted-foreground hover:text-foreground"
-            >
-              Reset all
-            </button>
-          )}
-        </div>
-        <div id="workspace-tools" className={`mt-2 max-h-[50dvh] gap-3 overflow-y-auto md:grid md:max-h-none md:grid-cols-3 md:overflow-visible ${tool && !pickerOpen ? "hidden" : "grid"}`}>
-          {toolGroups.map((group) => (
-            <div key={group.id} className={group.id === "featured" ? "md:col-span-3" : "min-w-0"}>
-              {group.label && <h3 className="mb-1.5 text-xs font-medium text-muted-foreground">
-                {group.label}
-              </h3>}
-              <div className="flex flex-wrap items-center gap-1.5">
-              {group.items.map((t) => {
-                const on = isStepActive(t, settings);
-                return (
-                  <span
-                    key={t.id}
-                    className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 transition-colors ${
-                      toolId === t.id
-                        ? "border-brand bg-brand text-brand-foreground"
-                        : on
-                          ? "border-border bg-elevated"
-                          : "border-border bg-surface hover:bg-accent/60"
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => openTool(t.id)}
-                      title={t.hint}
-                      aria-pressed={toolId === t.id}
-                      className="flex min-h-6 items-center gap-1.5 text-left"
-                    >
-                      {on && (
-                        <span className="flex size-3.5 items-center justify-center rounded-full bg-brand text-background">
-                          <Check className="size-2.5" />
-                        </span>
-                      )}
-                      {!on && <ToolIcon id={t.id} />}
-                      <span className="text-xs font-medium whitespace-nowrap">{t.name}</span>
-                      {t.featured && (
-                        <span className="rounded-full border border-current/30 px-1.5 py-0.5 text-[9px] font-semibold tracking-wide uppercase">
-                          Featured
-                        </span>
-                      )}
-                    </button>
-                    {on && (
-                      <button
-                        type="button"
-                        aria-label={`Clear ${t.name}`}
-                        onClick={() => clearStep(t.id)}
-                        className="flex size-6 items-center justify-center"
-                      >
-                        <X className="size-3" />
-                      </button>
-                    )}
-                  </span>
-                );
-              })}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
       <div className="grid gap-4 lg:grid-cols-[56px_300px_1fr] lg:gap-5">
-        <aside aria-label="Tool rail" className="fixed right-3 bottom-20 z-40 lg:sticky lg:top-20 lg:right-auto lg:bottom-auto lg:col-start-1 lg:row-start-1 lg:block">
+        <aside aria-label="Tool rail" className={`fixed top-14 left-2 z-40 lg:sticky lg:top-20 lg:left-auto lg:col-start-1 lg:row-start-1 lg:block ${railExpanded ? "right-2" : "right-auto"}`}>
           <button
             type="button"
-            aria-label="Open tools"
-            aria-expanded={pickerOpen}
-            onClick={() => setPickerOpen((open) => !open)}
-            className="flex size-12 items-center justify-center rounded-2xl border border-border bg-surface text-brand shadow-lift lg:hidden"
+            aria-label={railExpanded ? "Collapse tool rail" : "Expand tool rail"}
+            aria-expanded={railExpanded}
+            onClick={() => setRailExpanded((open) => !open)}
+            className="absolute -right-3 -top-3 z-10 flex size-7 items-center justify-center rounded-full border border-border bg-surface text-muted-foreground shadow-soft lg:-right-3"
           >
-            <SlidersHorizontal className="size-5" />
+            <ChevronDown className={`size-4 transition-transform ${railExpanded ? "rotate-180" : "-rotate-90"}`} />
           </button>
-          <div className="hidden max-h-[calc(100vh-10rem)] flex-col items-center gap-2 overflow-y-auto rounded-2xl border border-border bg-surface p-2 shadow-lift lg:flex">
+          <div className={`${railExpanded ? "flex" : "hidden lg:flex"} max-h-[calc(100vh-10rem)] ${railExpanded ? "flex-row overflow-x-auto" : "flex-col overflow-y-auto"} items-center gap-2 rounded-2xl border border-border bg-surface p-2 shadow-lift`}>
             {orderedTools.map((t) => {
               const on = toolId === t.id;
               return (
@@ -777,40 +675,20 @@ export function Workspace() {
                   key={t.id}
                   type="button"
                   onClick={() => openTool(t.id)}
-                  title={t.name}
+                  title={t.hint}
                   aria-label={t.name}
                   aria-pressed={on}
-                  className={`flex size-10 items-center justify-center rounded-xl border transition-colors ${
+                  className={`group relative flex ${railExpanded ? "h-10 min-w-fit px-2" : "size-10"} items-center justify-center gap-2 rounded-xl border transition-colors ${
                     on ? "border-brand bg-brand text-brand-foreground" : "border-transparent text-muted-foreground hover:border-border hover:bg-accent hover:text-foreground"
                   }`}
                 >
                   <ToolIcon id={t.id} className="size-[18px]" />
+                  {railExpanded && <span className="text-xs font-medium whitespace-nowrap lg:hidden">{t.name}</span>}
+                  {!railExpanded && <span className="pointer-events-none absolute left-full z-50 ml-2 hidden rounded-md bg-foreground px-2 py-1 text-xs whitespace-nowrap text-background shadow-soft group-hover:block lg:block">{t.name}</span>}
                 </button>
               );
             })}
           </div>
-          {pickerOpen && (
-            <div className="absolute right-0 bottom-14 w-[min(19rem,calc(100vw-1.5rem))] rounded-2xl border border-border bg-surface p-3 shadow-lift lg:hidden">
-              <div className="mb-2 flex items-center justify-between">
-                <p className="text-sm font-semibold">Tools</p>
-                <button type="button" onClick={() => setPickerOpen(false)} className="text-xs text-muted-foreground">Close</button>
-              </div>
-              <div className="grid max-h-[60dvh] gap-2 overflow-y-auto">
-                {orderedTools.map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => openTool(t.id)}
-                    className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-sm ${toolId === t.id ? "border-brand bg-brand-soft" : "border-border"}`}
-                  >
-                    <ToolIcon id={t.id} className="size-4" />
-                    <span>{t.name}</span>
-                    {t.featured && <span className="ml-auto text-[10px] font-semibold uppercase text-brand">Featured</span>}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
         </aside>
         <aside className="order-2 space-y-3 lg:order-1 lg:space-y-4">
           <DropZone onFiles={addFiles} compact />
