@@ -758,7 +758,7 @@ export function Workspace() {
           </div>
         </aside>
 
-        <section className="order-1 space-y-4 lg:order-2">
+        <section className="order-1 min-w-0 space-y-4 lg:order-2">
           {activeSteps.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5 text-xs">
               <span className="text-muted-foreground">Recipe:</span>
@@ -803,8 +803,8 @@ export function Workspace() {
               )}
             </div>
           ) : (
-            <div className="grid gap-4 xl:grid-cols-[280px_1fr]">
-              <div className="panel order-2 space-y-4 p-4 xl:order-1">
+            <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_280px]">
+              <div className="panel order-2 min-w-0 space-y-4 p-4">
                 <div className="flex items-center justify-between">
                   <p className="text-sm font-semibold">{tool.name}</p>
                   <button
@@ -858,7 +858,7 @@ export function Workspace() {
               </div>
 
               <div
-                className="panel relative order-1 space-y-4 p-3 sm:p-4 xl:order-2"
+                className="panel relative order-1 min-w-0 space-y-4 p-3 sm:p-4"
                 aria-busy={tool.id === "collage" ? collageWorking : active?.status === "working"}
               >
                 {(tool.id === "collage"
