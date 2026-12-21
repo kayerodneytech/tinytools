@@ -638,8 +638,8 @@ export function Workspace() {
   if (!active) return null;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-4 px-3 py-4 sm:space-y-5 sm:px-5 sm:py-8">
-      <div className="flex flex-wrap items-center gap-3">
+    <div className="mx-auto max-w-6xl space-y-4 px-3 py-4 sm:space-y-5 sm:px-5 sm:py-8 xl:flex xl:h-[calc(100dvh-145px)] xl:min-h-0 xl:flex-col xl:space-y-0 xl:gap-4 xl:py-4">
+      <div className="flex shrink-0 flex-wrap items-center gap-3">
         <h1 className="text-lg font-semibold">
           {items.length} file{items.length > 1 ? "s" : ""} ready
         </h1>
@@ -659,7 +659,7 @@ export function Workspace() {
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[56px_300px_1fr] lg:gap-5">
+      <div className="grid gap-4 lg:grid-cols-[56px_300px_1fr] lg:gap-5 xl:min-h-0 xl:flex-1">
         <aside aria-label="Tool rail" className="relative z-40 w-full lg:sticky lg:top-20 lg:col-start-1 lg:row-start-1 lg:block lg:w-auto">
           <button
             type="button"
@@ -696,10 +696,10 @@ export function Workspace() {
             })}
           </div>
         </aside>
-        <aside className="order-2 space-y-3 lg:order-1 lg:space-y-4">
+        <aside className="order-2 space-y-3 lg:order-1 lg:space-y-4 xl:flex xl:min-h-0 xl:flex-col xl:space-y-0 xl:gap-4">
           <DropZone onFiles={addFiles} compact />
 
-          <div className="flex gap-2 overflow-x-auto pb-1 lg:grid lg:max-h-[calc(100vh-20rem)] lg:grid-cols-2 lg:overflow-y-auto lg:pr-1">
+          <div className="flex gap-2 overflow-x-auto pb-1 lg:grid lg:max-h-[calc(100vh-20rem)] lg:grid-cols-2 lg:overflow-y-auto lg:pr-1 xl:min-h-0 xl:max-h-none xl:content-start xl:overscroll-contain">
             {items.map((item) => (
               <button
                 key={item.id}
@@ -758,9 +758,9 @@ export function Workspace() {
           </div>
         </aside>
 
-        <section className="order-1 min-w-0 space-y-4 lg:order-2">
+        <section className="order-1 min-w-0 space-y-4 lg:order-2 xl:flex xl:min-h-0 xl:flex-col xl:space-y-0 xl:gap-4">
           {activeSteps.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+            <div className="flex shrink-0 flex-wrap items-center gap-1.5 text-xs">
               <span className="text-muted-foreground">Recipe:</span>
               {activeSteps.map((t, idx) => (
                 <span key={t.id} className="flex items-center gap-1.5">
@@ -778,7 +778,7 @@ export function Workspace() {
           )}
 
           {!tool ? (
-            <div className="panel space-y-4 p-5">
+            <div className="panel space-y-4 p-5 xl:min-h-0 xl:overflow-y-auto xl:overscroll-contain">
               <div className="flex items-center gap-2 text-sm font-medium">
                 <Sparkles className="size-4 text-brand" /> Suggested for {active?.file.name}
               </div>
@@ -803,8 +803,8 @@ export function Workspace() {
               )}
             </div>
           ) : (
-            <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_280px]">
-              <div className="panel order-2 min-w-0 space-y-4 p-4">
+            <div className="grid items-start gap-4 xl:min-h-0 xl:flex-1 xl:grid-cols-[minmax(0,1fr)_280px] xl:items-stretch">
+              <div className="panel order-2 min-w-0 space-y-4 p-4 xl:min-h-0 xl:overflow-y-auto xl:overscroll-contain">
                 <div className="flex items-center justify-between">
                   <p className="text-sm font-semibold">{tool.name}</p>
                   <button
@@ -858,7 +858,7 @@ export function Workspace() {
               </div>
 
               <div
-                className="panel relative order-1 min-w-0 space-y-4 p-3 sm:p-4"
+                className="panel relative order-1 min-w-0 space-y-4 p-3 sm:p-4 xl:min-h-0 xl:overflow-y-auto xl:overscroll-contain"
                 aria-busy={tool.id === "collage" ? collageWorking : active?.status === "working"}
               >
                 {(tool.id === "collage"
